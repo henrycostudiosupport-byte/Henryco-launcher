@@ -156,7 +156,7 @@ ctrl=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..setBac
 ..loadRequest(Uri.parse('https://playjs.purei.org/'));
 final p=ctrl!.platform;
 if(p is AndroidWebViewController){p.setAllowFileAccess(true);p.setAllowContentAccess(true);p.setMediaPlaybackRequiresUserGesture(false);p.setMixedContentMode(MixedContentMode.alwaysAllow);
-p.setOnShowFileChooser((params)async{final r=await FilePicker.pickFiles(type:FileType.any);if(r.isNotEmpty&&r.single.path!=null){return [Uri.file(r.single.path!).toString()];}return [];});}
+p.setOnShowFileSelector((params)async{final r=await FilePicker.pickFiles(type:FileType.any);if(r.isNotEmpty&&r.single.path!=null){return [Uri.file(r.single.path!).toString()];}return [];});}
 if(mounted)setState((){});
 return;}
 final path=imported[widget.g.platform+widget.g.name]??'';
