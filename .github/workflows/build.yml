@@ -21,10 +21,30 @@ jobs:
           sed -i 's/android:label="henryco"/android:label="Henryco"/' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           mkdir -p assets && cp /tmp/tap.mp3 assets/tap.mp3
+          python3 - << 'PY3'
+          import urllib.request,json,re
+          def catalogue(repo):
+              url=f'https://api.github.com/repos/libretro-thumbnails/{repo}/git/trees/master?recursive=1'
+              req=urllib.request.Request(url,headers={'User-Agent':'Henryco'})
+              data=json.load(urllib.request.urlopen(req))
+              m={}
+              for t in data.get('tree',[]):
+                  p=t['path']
+                  if not p.startswith('Named_Boxarts/') or not p.endswith('.png'): continue
+                  f=p.split('/',1)[1]
+                  base=re.sub(r'\s*\([^)]*\)','',f[:-4]).strip()
+                  if not base: continue
+                  if '(USA)' in f: m[base]=f
+                  else: m.setdefault(base,f)
+              return [{'name':k,'cover':m[k]} for k in sorted(m)]
+          out={'ps1':catalogue('Sony_-_PlayStation'),'ps2':catalogue('Sony_-_PlayStation_2')}
+          print('PS1',len(out['ps1']),'PS2',len(out['ps2']))
+          json.dump(out,open('assets/games.json','w'))
+          PY3
           python3 - << 'PY2'
           s=open('pubspec.yaml').read()
           if 'assets/tap.mp3' not in s:
-              s=s.replace('uses-material-design: true','uses-material-design: true\n  assets:\n    - assets/tap.mp3')
+              s=s.replace('uses-material-design: true','uses-material-design: true\n  assets:\n    - assets/tap.mp3\n    - assets/games.json')
           open('pubspec.yaml','w').write(s)
           PY2
           python3 -m pip install --quiet pillow
@@ -42,4 +62,3 @@ jobs:
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with: {name: Henryco-APK, path: build/app/outputs/flutter-apk/app-release.apk}
- 
