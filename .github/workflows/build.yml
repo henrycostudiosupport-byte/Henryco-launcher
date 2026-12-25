@@ -26,13 +26,11 @@ jobs:
           def catalogue(repo):
               url=f'https://api.github.com/repos/libretro-thumbnails/{repo}/git/trees/master?recursive=1'
               req=urllib.request.Request(url,headers={'User-Agent':'Henryco'})
-              data=json.load(urllib.request.urlopen(req))
-              m={}
+              data=json.load(urllib.request.urlopen(req)); m={}
               for t in data.get('tree',[]):
                   p=t['path']
                   if not p.startswith('Named_Boxarts/') or not p.endswith('.png'): continue
-                  f=p.split('/',1)[1]
-                  base=re.sub(r'\s*\([^)]*\)','',f[:-4]).strip()
+                  f=p.split('/',1)[1]; base=re.sub(r'\s*\([^)]*\)','',f[:-4]).strip()
                   if not base: continue
                   if '(USA)' in f: m[base]=f
                   else: m.setdefault(base,f)
@@ -57,7 +55,7 @@ jobs:
               os.makedirs(d,exist_ok=True)
               im.resize((size,size)).save(f'{d}/ic_launcher.png')
           PY
-      - run: flutter pub add url_launcher file_picker audioplayers
+      - run: flutter pub add url_launcher file_picker audioplayers webview_flutter webview_flutter_android
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
