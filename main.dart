@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:file_picker/file_picker.dart';
+void main()=>runApp(const HenrycoApp());
+class HenrycoApp extends StatelessWidget{const HenrycoApp({super.key});
+@override Widget build(BuildContext c)=>MaterialApp(debugShowCheckedModeBanner:false,title:'Henryco',theme:ThemeData.dark(useMaterial3:true).copyWith(scaffoldBackgroundColor:const Color(0xFF05081A)),home:const Home());}
+class Game{final String name,genre,size,platform;const Game(this.name,this.genre,this.size,this.platform);}
+const ps1Names=['Tekken 3','Tekken 2','Crash Bandicoot','Crash Bandicoot 2 - Cortex Strikes Back','Crash Team Racing','Gran Turismo','Gran Turismo 2','Resident Evil','Resident Evil 2','Resident Evil 3 - Nemesis','Final Fantasy VII','Final Fantasy VIII','Final Fantasy IX','Metal Gear Solid','Spyro the Dragon','Spyro 2 - Ripto\'s Rage!','Tomb Raider','Tomb Raider II','Silent Hill','Dino Crisis','Driver','Driver 2','Need for Speed III - Hot Pursuit','Ridge Racer Type 4','Street Fighter Alpha 3','Mortal Kombat Trilogy','WWF SmackDown!','WWF SmackDown! 2 - Know Your Role','Tony Hawk\'s Pro Skater 2','Syphon Filter','Medal of Honor','Castlevania - Symphony of the Night','Chrono Cross','Xenogears','Parasite Eve','Twisted Metal 2','Ace Combat 3 - Electrosphere','Soul Blade'];
+const ps2Names=['Grand Theft Auto III','Grand Theft Auto - Vice City','Grand Theft Auto - San Andreas','Grand Theft Auto - Liberty City Stories','God of War','God of War II','Tekken 4','Tekken 5','Need for Speed - Underground','Need for Speed - Underground 2','Need for Speed - Most Wanted','Need for Speed - Carbon','Dragon Ball Z - Budokai 3','Dragon Ball Z - Budokai Tenkaichi 3','Resident Evil 4','Resident Evil - Code - Veronica X','Shadow of the Colossus','ICO','Devil May Cry','Devil May Cry 3 - Dante\'s Awakening','Metal Gear Solid 2 - Sons of Liberty','Metal Gear Solid 3 - Snake Eater','Final Fantasy X','Final Fantasy XII','Kingdom Hearts','Kingdom Hearts II','Gran Turismo 3 - A-spec','Gran Turismo 4','WWE SmackDown! vs. Raw','WWE SmackDown! - Here Comes the Pain','Mortal Kombat - Deception','Prince of Persia - The Sands of Time','Prince of Persia - Warrior Within','Silent Hill 2','Silent Hill 3','Bully','Black','Burnout 3 - Takedown','FIFA 07','Pro Evolution Soccer 6','EA Sports Cricket 07'];
+String genreOf(String n){n=n.toLowerCase();
+if(n.contains('tekken')||n.contains('street')||n.contains('mortal')||n.contains('smack')||n.contains('wwe')||n.contains('wwf')||n.contains('soul')||n.contains('dragon ball'))return'Fighting';
+if(n.contains('gran')||n.contains('need for speed')||n.contains('ridge')||n.contains('crash team')||n.contains('burnout')||n.contains('driver'))return'Racing';
+if(n.contains('resident')||n.contains('silent')||n.contains('dino')||n.contains('parasite'))return'Horror';
+if(n.contains('final')||n.contains('chrono')||n.contains('xeno')||n.contains('kingdom'))return'RPG';
+if(n.contains('fifa')||n.contains('soccer')||n.contains('cricket')||n.contains('tony'))return'Sports';
+return'Action';}
+List<Game> games(bool isPs2)=>(isPs2?ps2Names:ps1Names).asMap().entries.map((e)=>Game(e.value,genreOf(e.value),isPs2?'${(1.2+e.key%40/10).toStringAsFixed(1)} GB':'${250+e.key*13%450} MB',isPs2?'PS2':'PS1')).toList();
+final imported=<String,String>{};
+String coverUrl(Game g){final sys=g.platform=='PS2'?'Sony - PlayStation 2':'Sony - PlayStation';
+return 'https://thumbnails.libretro.com/${Uri.encodeComponent(sys)}/Named_Boxarts/${Uri.encodeComponent('${g.name} (USA)')}.png';}
+class Glossy extends StatefulWidget{final Widget child;final VoidCallback? onTap;final List<Color> colors;final double radius;
+const Glossy({super.key,required this.child,this.onTap,this.colors=const[Color(0xFF8B2FF7),Color(0xFF3D00B8)],this.radius=18});
+@override State<Glossy> createState()=>_Glossy();}
+class _Glossy extends State<Glossy>{bool down=false;
+@override Widget build(BuildContext c)=>GestureDetector(onTapDown:(_)=>setState(()=>down=true),onTapUp:(_){setState(()=>down=false);widget.onTap?.call();},onTapCancel:()=>setState(()=>down=false),
+child:AnimatedScale(scale:down?.94:1,duration:const Duration(milliseconds:120),curve:Curves.easeOut,
+child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(widget.radius),
+gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:widget.colors),
+border:Border.all(color:Colors.white38,width:1.2),
+boxShadow:[BoxShadow(color:widget.colors.first.withOpacity(.55),blurRadius:down?6:16,offset:const Offset(0,6))]),
+child:Stack(children:[Positioned(top:0,left:0,right:0,height:26,child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.vertical(top:Radius.circular(widget.radius)),gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.white38,Colors.transparent])))),
+Padding(padding:const EdgeInsets.symmetric(horizontal:14,vertical:13),child:widget.child)]))));}
+class Cover extends StatelessWidget{final Game g;final double h;const Cover(this.g,{super.key,this.h=210});
+@override Widget build(BuildContext c){final hue=(g.name.hashCode.abs()%360).toDouble();
+return ClipRRect(borderRadius:BorderRadius.circular(16),child:Stack(children:[
+Container(height:h,width:double.infinity,decoration:BoxDecoration(gradient:LinearGradient(colors:[HSLColor.fromAHSL(1,hue,.85,.3).toColor(),Colors.black])),
+child:Center(child:Padding(padding:const EdgeInsets.all(10),child:Text(g.name.toUpperCase(),textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:18))))),
+Image.network(coverUrl(g),height:h,width:double.infinity,fit:BoxFit.cover,
+loadingBuilder:(c,w,p)=>p==null?w:Container(height:h,color:Colors.black26,child:const Center(child:CircularProgressIndicator(color:Colors.purpleAccent))),
+errorBuilder:(c,e,s)=>const SizedBox.shrink()),
+Positioned(top:0,left:0,right:0,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),color:Colors.black54,
+child:Text(g.platform=='PS2'?'PlayStation 2':'PlayStation',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:12))))]));}}
+class Home extends StatefulWidget{const Home({super.key});@override State<Home> createState()=>_Home();}
+class _Home extends State<Home>{bool ps2=false;String q='',genre='All';
+@override Widget build(BuildContext c){var list=games(ps2).where((g)=>g.name.toLowerCase().contains(q.toLowerCase())&&(genre=='All'||g.genre==genre)).toList();
+return Scaffold(body:Container(decoration:const BoxDecoration(gradient:RadialGradient(center:Alignment.topRight,radius:1.4,colors:[Color(0xFF2A0A5E),Color(0xFF05081A)])),
+child:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
+Row(children:[Container(width:56,height:56,decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFB44DFF),Color(0xFF12002E)]),border:Border.all(color:Colors.purpleAccent,width:2),boxShadow:const[BoxShadow(color:Colors.purple,blurRadius:16)]),
+child:const Center(child:Text('HC',style:TextStyle(fontSize:24,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic)))),
+const SizedBox(width:12),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('HENRYCO',style:TextStyle(fontSize:27,fontWeight:FontWeight.w900,letterSpacing:2)),Text('GAME LAUNCHER',style:TextStyle(letterSpacing:4,color:Colors.white60,fontSize:10))])),
+Glossy(radius:16,onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const SettingsPage())),child:const Icon(Icons.settings,color:Colors.white))]),
+const SizedBox(height:8),Text('✓ ${imported.length} games ready',style:const TextStyle(color:Colors.greenAccent)),
+const SizedBox(height:14),
+Container(decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(22),border:Border.all(color:Colors.white24)),padding:const EdgeInsets.all(6),
+child:Row(children:[tab(false),tab(true)])),
+const SizedBox(height:14),
+TextField(onChanged:(v)=>setState(()=>q=v),decoration:InputDecoration(hintText:'Search ${ps2?'PS2':'PS1'} games...',prefixIcon:const Icon(Icons.search),filled:true,fillColor:Colors.white10,border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide.none))),
+const SizedBox(height:12),
+SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:['All','Action','Racing','Fighting','Horror','RPG','Sports'].map((g)=>Padding(padding:const EdgeInsets.only(right:8),
+child:Glossy(radius:24,colors:genre==g?const[Color(0xFFB44DFF),Color(0xFF00B4FF)]:const[Color(0xFF232946),Color(0xFF10142E)],onTap:()=>setState(()=>genre=g),
+child:Text(g,style:TextStyle(fontWeight:FontWeight.bold,color:genre==g?Colors.white:Colors.white70))))).toList())),
+const SizedBox(height:16),
+Text('${ps2?'PS2':'PS1'} Games  •  ${list.length}',style:const TextStyle(fontSize:24,fontWeight:FontWeight.w900)),
+const SizedBox(height:12),
+GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:list.length,
+gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,crossAxisSpacing:14,mainAxisSpacing:18,childAspectRatio:.58),
+itemBuilder:(c,i){final g=list[i];final ready=imported.containsKey(g.platform+g.name);
+return InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Detail(g))).then((_)=>setState((){})),
+child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Stack(children:[Cover(g),Positioned(left:8,bottom:8,child:Glossy(radius:30,colors:ready?const[Color(0xFF00E676),Color(0xFF008A3D)]:const[Color(0xFFB44DFF),Color(0xFF3D00B8)],child:Icon(ready?Icons.play_arrow:Icons.download,color:Colors.white,size:20)))]),
+const SizedBox(height:8),Text(g.name,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:15)),
+Text('${g.size}  •  ${g.genre}',style:const TextStyle(color:Colors.white60,fontSize:12)),
+if(ready)const Text('✓ Ready to Play',style:TextStyle(color:Colors.greenAccent,fontSize:12))]));})
+]))));}
+Widget tab(bool v)=>Expanded(child:Padding(padding:const EdgeInsets.all(2),
+child:Glossy(radius:18,colors:ps2==v?const[Color(0xFFB44DFF),Color(0xFF00B4FF)]:const[Color(0xFF141A3D),Color(0xFF0A0F2A)],onTap:()=>setState(()=>ps2=v),
+child:Column(children:[Text(v?'◎ PS2':'◎ PS1',textAlign:TextAlign.center,style:const TextStyle(fontSize:24,fontWeight:FontWeight.w900)),Text(v?'NEXT GEN GAMES':'CLASSIC GAMES',textAlign:TextAlign.center,style:const TextStyle(fontSize:9,letterSpacing:2))]))));}
+class SettingsPage extends StatelessWidget{const SettingsPage({super.key});
+@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings'),backgroundColor:Colors.transparent),
+body:ListView(padding:const EdgeInsets.all(20),children:[
+Glossy(onTap:()=>showDialog(context:c,builder:(_)=>AlertDialog(title:const Text('About Henryco'),
+content:const Text('Developer: Henryco\nInstagram: @yoharryco\n\nPS1 & PS2 Game Launcher\nVersion 2.0'),
+actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))])),
+child:const Row(children:[Icon(Icons.info,color:Colors.white),SizedBox(width:12),Text('About',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:Colors.white)),Spacer(),Icon(Icons.chevron_right,color:Colors.white)])),
+const SizedBox(height:16),
+Glossy(colors:const[Color(0xFFFF2E9A),Color(0xFF7B2FF7),Color(0xFFFF8A00)],
+onTap:()=>launchUrl(Uri.parse('https://www.instagram.com/yoharryco'),mode:LaunchMode.externalApplication),
+child:const Row(children:[Icon(Icons.camera_alt,color:Colors.white),SizedBox(width:12),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Instagram',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:Colors.white)),Text('@yoharryco',style:TextStyle(color:Colors.white70))]),Spacer(),Icon(Icons.open_in_new,color:Colors.white)])),
+const SizedBox(height:24),const Text('Developer',style:TextStyle(color:Colors.white60)),const Text('Henryco (@yoharryco)',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold))])));}
+class Detail extends StatefulWidget{final Game g;const Detail(this.g,{super.key});@override State<Detail> createState()=>_Detail();}
+class _Detail extends State<Detail>{bool busy=false;bool get ready=>imported.containsKey(widget.g.platform+widget.g.name);
+Future<void> pick()async{setState(()=>busy=true);
+final r=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['iso','bin','cue','chd','img','pbp']);
+if(r!=null&&r.files.single.path!=null){imported[widget.g.platform+widget.g.name]=r.files.single.path!;}
+if(mounted)setState(()=>busy=false);}
+@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(backgroundColor:Colors.transparent,title:Text(widget.g.name)),
+body:ListView(padding:const EdgeInsets.all(20),children:[Cover(widget.g,h:400),const SizedBox(height:20),
+Text(widget.g.name,style:const TextStyle(fontSize:30,fontWeight:FontWeight.w900)),
+Text('${widget.g.platform}  •  ${widget.g.genre}  •  ${widget.g.size}',style:const TextStyle(color:Colors.white60,fontSize:16)),
+if(ready)Padding(padding:const EdgeInsets.only(top:10),child:Text('File: ${imported[widget.g.platform+widget.g.name]}',style:const TextStyle(color:Colors.greenAccent,fontSize:12))),
+const SizedBox(height:24),
+Glossy(radius:20,colors:ready?const[Color(0xFF00E676),Color(0xFF008A3D)]:const[Color(0xFFB44DFF),Color(0xFF00B4FF)],
+onTap:busy?null:(ready?()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Play(widget.g))):pick),
+child:Center(child:Text(busy?'OPENING...':ready?'▶  PLAY GAME':'⬇  ADD GAME FILE',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w900,color:Colors.white)))),
+const SizedBox(height:12),
+const Text('Apni PS1/PS2 game file (.iso, .bin, .cue, .chd) select karo. File phone mein hi rahegi.',style:TextStyle(color:Colors.white60))]));}
+class Play extends StatelessWidget{final Game g;const Play(this.g,{super.key});
+@override Widget build(BuildContext c)=>Scaffold(backgroundColor:Colors.black,body:SafeArea(child:Column(children:[
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[const Padding(padding:EdgeInsets.all(12),child:Text('L1')),Expanded(child:Text(g.name,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.bold))),const Padding(padding:EdgeInsets.all(12),child:Text('R1'))]),
+Expanded(child:Cover(g,h:320)),
+const Text('Game file ready hai. Emulator core agle update mein judega.',textAlign:TextAlign.center,style:TextStyle(color:Colors.white60)),
+Padding(padding:const EdgeInsets.all(20),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[const Icon(Icons.control_camera,size:90,color:Colors.white38),
+Column(children:[const Text('△',style:TextStyle(fontSize:28,color:Colors.greenAccent)),Row(mainAxisSize:MainAxisSize.min,children:const[Text('□  ',style:TextStyle(fontSize:28,color:Colors.pinkAccent)),Text('○',style:TextStyle(fontSize:28,color:Colors.redAccent))]),const Text('✕',style:TextStyle(fontSize:28,color:Colors.blueAccent))])])),
+Glossy(colors:const[Color(0xFFFF1744),Color(0xFF8E0000)],onTap:()=>Navigator.pop(c),child:const Text('EXIT GAME',style:TextStyle(fontWeight:FontWeight.w900,color:Colors.white))),
+const SizedBox(height:16)])));}
