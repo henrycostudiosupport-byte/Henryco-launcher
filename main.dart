@@ -90,7 +90,7 @@ child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Cover(g),
 const SizedBox(height:8),Text(g.name,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:15)),
 Text('${g.size}  •  ${g.genre}',style:const TextStyle(color:Colors.white60,fontSize:12)),
-if(ready)const Text('✓ Ready to Play',style:TextStyle(color:Colors.greenAccent,fontSize:12))]));})),
+if(ready)const Text('✓ Ready to Play',style:TextStyle(color:Colors.greenAccent,fontSize:12))]));}),
 const SizedBox(height:20),
 if(list.length>show)Glossy(radius:18,onTap:()=>setState(()=>show+=120),child:Text('LOAD MORE GAMES  (${list.length-show} left)',textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:16,color:Colors.white))),
 const SizedBox(height:30),
