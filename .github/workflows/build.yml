@@ -28,6 +28,7 @@ jobs:
               os.makedirs(d,exist_ok=True)
               im.resize((size,size)).save(f'{d}/ic_launcher.png')
           PY
+      - run: flutter pub add url_launcher file_picker
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
