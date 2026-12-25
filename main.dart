@@ -36,7 +36,7 @@ child:AnimatedScale(scale: down ? 0.92 : 1.0,duration:const Duration(millisecond
 child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(widget.radius),
 gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xCC000000),Color(0x66000000)]),
 border:Border.all(color:Colors.white,width:1.6),
-boxShadow:[BoxShadow(color:Colors.white.withOpacity(down?.15:.35),blurRadius:down?8:20,offset:const Offset(0,6))]),
+boxShadow:[BoxShadow(color:Colors.white.withOpacity(down?0.15:0.35),blurRadius:down?8:20,offset:const Offset(0,6))]),
 child:Stack(children:[Positioned(top:0,left:0,right:0,height:36,child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.vertical(top:Radius.circular(widget.radius)),gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.white54,Colors.transparent])))),
 Padding(padding:const EdgeInsets.symmetric(horizontal:14,vertical:13),child:widget.child)]))));}
 class Cover extends StatelessWidget{final Game g;final double h;const Cover(this.g,{super.key,this.h=210});
