@@ -152,48 +152,7 @@ req.response.contentLength=await f.length();
 await req.response.addStream(f.openRead());await req.response.close();
 }else{
 req.response.headers.contentType=ContentType.html;
-req.response.write('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>html,body{margin:0;padding:0;background:#000;height:100%;color:#fff;font-family:sans-serif;overflow:hidden}#game{width:100%;height:100%}#msg{position:fixed;top:35%;left:0;width:100%;text-align:center;font-size:20px;z-index:9999;pointer-events:none;text-shadow:0 2px 8px #000}</style></head><body><div id="game"></div><div id="msg">Loading game engine...<br>Please wait 30 seconds</div>
-<style>
-.ejs_virtualGamepad_parent{display:none!important}
-#pad{position:fixed;inset:0;z-index:9998;pointer-events:none;font-family:sans-serif}
-.btn{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid rgba(255,255,255,.75);background:rgba(0,0,0,.25);border-radius:50%;font-size:26px;user-select:none;-webkit-user-select:none;touch-action:none}
-.btn.on{background:rgba(255,255,255,.45)}
-.dp{width:58px;height:58px;border-radius:14px;font-size:22px}
-#du{left:74px;bottom:170px}#dd{left:74px;bottom:56px}#dl{left:14px;bottom:113px}#dr{left:134px;bottom:113px}
-.ab{width:64px;height:64px}
-#bt{right:74px;bottom:196px}#bb{right:74px;bottom:70px}#bl{right:140px;bottom:133px}#br{right:8px;bottom:133px}
-.sm{width:74px;height:34px;border-radius:17px;font-size:12px;font-weight:bold}
-#bselect{left:38%;bottom:18px}#bstart{right:38%;bottom:18px}
-.sh{width:74px;height:40px;border-radius:14px;font-size:15px;font-weight:bold}
-#bl1{left:16px;top:14px}#bl2{left:100px;top:14px}#br1{right:16px;top:14px}#br2{right:100px;top:14px}
-#stick{position:absolute;right:190px;bottom:36px;width:110px;height:110px;border:2px solid rgba(255,255,255,.6);border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(0,0,0,.2)}
-#nub{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8)}
-</style>
-<div id="pad">
-<div class="btn sh" data-b="10" id="bl1">L1</div><div class="btn sh" data-b="12" id="bl2">L2</div>
-<div class="btn sh" data-b="11" id="br1">R1</div><div class="btn sh" data-b="13" id="br2">R2</div>
-<div class="btn dp" data-b="4" id="du">&#9650;</div><div class="btn dp" data-b="5" id="dd">&#9660;</div>
-<div class="btn dp" data-b="6" id="dl">&#9664;</div><div class="btn dp" data-b="7" id="dr">&#9654;</div>
-<div class="btn ab" data-b="9" id="bt">&#9651;</div><div class="btn ab" data-b="0" id="bb">&#10005;</div>
-<div class="btn ab" data-b="1" id="bl">&#9633;</div><div class="btn ab" data-b="8" id="br">&#9711;</div>
-<div class="btn sm" data-b="2" id="bselect">SELECT</div><div class="btn sm" data-b="3" id="bstart">START</div>
-<div id="stick"><div id="nub"></div></div>
-</div>
-<script>
-function press(b,v){try{window.EJS_emulator.gameManager.simulateInput(0,b,v);}catch(e){}}
-document.querySelectorAll(".btn").forEach(function(el){var b=+el.dataset.b;
-el.addEventListener("touchstart",function(e){e.preventDefault();el.classList.add("on");press(b,1);},{passive:false});
-el.addEventListener("touchend",function(e){e.preventDefault();el.classList.remove("on");press(b,0);},{passive:false});
-el.addEventListener("touchcancel",function(){el.classList.remove("on");press(b,0);});});
-var stick=document.getElementById("stick"),nub=document.getElementById("nub"),dirs={4:0,5:0,6:0,7:0};
-function setDir(b,v){if(dirs[b]!=v){dirs[b]=v;press(b,v);}}
-stick.addEventListener("touchmove",function(e){e.preventDefault();var t=e.touches[0],r=stick.getBoundingClientRect();
-var x=t.clientX-r.left-55,y=t.clientY-r.top-55;var m=Math.min(34,Math.hypot(x,y)),a=Math.atan2(y,x);
-nub.style.left=(30+Math.cos(a)*m)+"px";nub.style.top=(30+Math.sin(a)*m)+"px";
-setDir(6,x<-16?1:0);setDir(7,x>16?1:0);setDir(4,y<-16?1:0);setDir(5,y>16?1:0);},{passive:false});
-function stickEnd(){nub.style.left="30px";nub.style.top="30px";[4,5,6,7].forEach(function(b){setDir(b,0);});}
-stick.addEventListener("touchend",stickEnd);stick.addEventListener("touchcancel",stickEnd);
-</script><script>window.onerror=function(m){document.getElementById("msg").innerText="Error: "+m};EJS_player="#game";EJS_core="psx";EJS_threads=false;EJS_gameUrl="http://127.0.0.1:$port/game.$ext";EJS_gameName="'+widget.g.name.replaceAll('"','')+'";EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";EJS_startOnLoaded=true;EJS_color="#8B2FF7";EJS_onGameStart=function(){document.getElementById("msg").style.display="none"};</script><script src="https://cdn.emulatorjs.org/stable/data/loader.js" onerror="document.getElementById(\'msg\').innerText=\'Engine download failed. Check internet.\'"></script></body></html>');
+req.response.write('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>html,body{margin:0;padding:0;background:#000;height:100%;color:#fff;font-family:sans-serif;overflow:hidden}#game{width:100%;height:100%}#msg{position:fixed;top:35%;left:0;width:100%;text-align:center;font-size:20px;z-index:9999;pointer-events:none;text-shadow:0 2px 8px #000}</style></head><body><div id="game"></div><div id="msg">Loading game engine...<br>Please wait 30 seconds</div><style>.ejs_virtualGamepad_parent{display:none!important}#pad{position:fixed;inset:0;z-index:9998;pointer-events:none;font-family:sans-serif}.btn{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid rgba(255,255,255,.75);background:rgba(0,0,0,.25);border-radius:50%;font-size:26px;user-select:none;-webkit-user-select:none;touch-action:none}.btn.on{background:rgba(255,255,255,.45)}.dp{width:58px;height:58px;border-radius:14px;font-size:22px}#du{left:74px;bottom:170px}#dd{left:74px;bottom:56px}#dl{left:14px;bottom:113px}#dr{left:134px;bottom:113px}.ab{width:64px;height:64px}#bt{right:74px;bottom:196px}#bb{right:74px;bottom:70px}#bl{right:140px;bottom:133px}#br{right:8px;bottom:133px}.sm{width:74px;height:34px;border-radius:17px;font-size:12px;font-weight:bold}#bselect{left:38%;bottom:18px}#bstart{right:38%;bottom:18px}.sh{width:74px;height:40px;border-radius:14px;font-size:15px;font-weight:bold}#bl1{left:16px;top:14px}#bl2{left:100px;top:14px}#br1{right:16px;top:14px}#br2{right:100px;top:14px}#stick{position:absolute;right:190px;bottom:36px;width:110px;height:110px;border:2px solid rgba(255,255,255,.6);border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(0,0,0,.2)}#nub{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8)}</style><div id="pad"><div class="btn sh" data-b="10" id="bl1">L1</div><div class="btn sh" data-b="12" id="bl2">L2</div><div class="btn sh" data-b="11" id="br1">R1</div><div class="btn sh" data-b="13" id="br2">R2</div><div class="btn dp" data-b="4" id="du">&#9650;</div><div class="btn dp" data-b="5" id="dd">&#9660;</div><div class="btn dp" data-b="6" id="dl">&#9664;</div><div class="btn dp" data-b="7" id="dr">&#9654;</div><div class="btn ab" data-b="9" id="bt">&#9651;</div><div class="btn ab" data-b="0" id="bb">&#10005;</div><div class="btn ab" data-b="1" id="bl">&#9633;</div><div class="btn ab" data-b="8" id="br">&#9711;</div><div class="btn sm" data-b="2" id="bselect">SELECT</div><div class="btn sm" data-b="3" id="bstart">START</div><div id="stick"><div id="nub"></div></div></div><script>function press(b,v){try{window.EJS_emulator.gameManager.simulateInput(0,b,v);}catch(e){}}document.querySelectorAll(".btn").forEach(function(el){var b=+el.dataset.b;el.addEventListener("touchstart",function(e){e.preventDefault();el.classList.add("on");press(b,1);},{passive:false});el.addEventListener("touchend",function(e){e.preventDefault();el.classList.remove("on");press(b,0);},{passive:false});el.addEventListener("touchcancel",function(){el.classList.remove("on");press(b,0);});});var stick=document.getElementById("stick"),nub=document.getElementById("nub"),dirs={4:0,5:0,6:0,7:0};function setDir(b,v){if(dirs[b]!=v){dirs[b]=v;press(b,v);}}stick.addEventListener("touchmove",function(e){e.preventDefault();var t=e.touches[0],r=stick.getBoundingClientRect();var x=t.clientX-r.left-55,y=t.clientY-r.top-55;var m=Math.min(34,Math.hypot(x,y)),a=Math.atan2(y,x);nub.style.left=(30+Math.cos(a)*m)+"px";nub.style.top=(30+Math.sin(a)*m)+"px";setDir(6,x<-16?1:0);setDir(7,x>16?1:0);setDir(4,y<-16?1:0);setDir(5,y>16?1:0);},{passive:false});function stickEnd(){nub.style.left="30px";nub.style.top="30px";[4,5,6,7].forEach(function(b){setDir(b,0);});}stick.addEventListener("touchend",stickEnd);stick.addEventListener("touchcancel",stickEnd);</script><script>window.onerror=function(m){document.getElementById("msg").innerText="Error: "+m};EJS_player="#game";EJS_core="psx";EJS_threads=false;EJS_gameUrl="http://127.0.0.1:$port/game.$ext";EJS_gameName="'+widget.g.name.replaceAll('"','')+'";EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";EJS_startOnLoaded=true;EJS_color="#8B2FF7";EJS_onGameStart=function(){document.getElementById("msg").style.display="none"};</script><script src="https://cdn.emulatorjs.org/stable/data/loader.js" onerror="document.getElementById(\'msg\').innerText=\'Engine download failed. Check internet.\'"></script></body></html>');
 await req.response.close();}
 });
 ctrl=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..setBackgroundColor(Colors.black)
