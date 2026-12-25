@@ -101,10 +101,10 @@ class SettingsPage extends StatelessWidget{const SettingsPage({super.key});
 body:ListView(padding:const EdgeInsets.all(20),children:[
 const Text('Games',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:Colors.white)),
 const SizedBox(height:12),
-Glossy(colors:const[Color(0xFFB44DFF),Color(0xFF00B4FF)],onTap:()=>showDialog(context:c,builder:(_)=>AlertDialog(title:const Text('PS1 Games'),content:const Text('Open the PS1 tab on Home, select a game, then tap ADD GAME FILE and choose your game file (.iso, .bin, .cue, .chd). Then tap PLAY GAME. The game plays inside Henryco.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))])),
+Glossy(colors:const[Color(0xFFB44DFF),Color(0xFF00B4FF)],onTap:()=>showDialog(context:c,builder:(_)=>AlertDialog(title:const Text('PS1 Games'),content:const Text('Open the PS1 tab on Home, select a game, then tap ADD GAME FILE and choose the .zip game file. Then tap PLAY GAME. The game plays inside Henryco.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))])),
 child:const Row(children:[Icon(Icons.sports_esports,color:Colors.white,size:28),SizedBox(width:12),Text('PS1 GAMES',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),Spacer(),Icon(Icons.chevron_right,color:Colors.white)])),
 const SizedBox(height:14),
-Glossy(colors:const[Color(0xFFFF2E9A),Color(0xFF7B2FF7),Color(0xFF00B4FF)],onTap:()=>showDialog(context:c,builder:(_)=>AlertDialog(title:const Text('PS2 Games'),content:const Text('Open the PS2 tab on Home, select a game, then tap ADD GAME FILE and choose your game file (.iso, .bin, .cue, .chd). Then tap PLAY GAME.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))])),
+Glossy(colors:const[Color(0xFFFF2E9A),Color(0xFF7B2FF7),Color(0xFF00B4FF)],onTap:()=>showDialog(context:c,builder:(_)=>AlertDialog(title:const Text('PS2 Games'),content:const Text('Open the PS2 tab on Home, select a game, then tap ADD GAME FILE and choose your game file. Then tap PLAY GAME.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))])),
 child:const Row(children:[Icon(Icons.sports_esports,color:Colors.white,size:28),SizedBox(width:12),Text('PS2 GAMES',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),Spacer(),Icon(Icons.chevron_right,color:Colors.white)])),
 const SizedBox(height:24),
 Glossy(onTap:()=>showDialog(context:c,builder:(_)=>AlertDialog(title:const Text('About Henryco'),
@@ -119,7 +119,7 @@ const SizedBox(height:24),const Text('Developer',style:TextStyle(color:Colors.wh
 class Detail extends StatefulWidget{final Game g;const Detail(this.g,{super.key});@override State<Detail> createState()=>_Detail();}
 class _Detail extends State<Detail>{bool busy=false;bool get ready=>imported.containsKey(widget.g.platform+widget.g.name);
 Future<void> pick()async{setState(()=>busy=true);
-final r=await FilePicker.pickFiles(type:FileType.custom,allowedExtensions:['iso','bin','cue','chd','img','pbp']);
+final r=await FilePicker.pickFiles(type:FileType.any);
 if(r.isNotEmpty&&r.single.path!=null){imported[widget.g.platform+widget.g.name]=r.single.path!;}
 if(mounted)setState(()=>busy=false);}
 @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(backgroundColor:Colors.transparent,title:Text(widget.g.name)),
@@ -132,7 +132,7 @@ Glossy(radius:20,colors:ready?const[Color(0xFF00E676),Color(0xFF008A3D)]:const[C
 onTap:busy?null:(ready?()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Play(widget.g))):pick),
 child:Center(child:Text(busy?'OPENING...':ready?'▶  PLAY GAME':'⬇  ADD GAME FILE',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w900,color:Colors.white)))),
 const SizedBox(height:12),
-const Text('Select your PS1/PS2 game file (.iso, .bin, .cue, .chd). The file stays on your phone. After adding it, tap PLAY GAME.',style:TextStyle(color:Colors.white60))]));}
+const Text('Select your game file. For PS1, select the .zip file if you have it. The file stays on your phone. After adding it, tap PLAY GAME.',style:TextStyle(color:Colors.white60))]));}
 class Play extends StatefulWidget{final Game g;const Play(this.g,{super.key});@override State<Play> createState()=>_Play();}
 class _Play extends State<Play>{WebViewController? ctrl;HttpServer? server;
 @override void initState(){super.initState();if(widget.g.platform=='PS1')start();}
